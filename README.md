@@ -52,3 +52,7 @@ component classes. Components use those utilities and classes, never literal val
 ## Rules
 
 - See [`AGENTS.md`](AGENTS.md) before contributing (any agent, human or AI).
+
+## License
+
+This site is licensed under the [GNU Affero General Public License v3.0](LICENSE).
