@@ -1,0 +1,59 @@
+---
+title: Connect Codex or Cursor
+description: Point Codex or Cursor at the Meldframe MCP endpoint. Any client that speaks streamable HTTP with a bearer header needs the same two facts.
+---
+
+Every MCP client needs the same two facts about a Meldframe server:
+
+1. The endpoint: `http://127.0.0.1:8080/mcp` (streamable HTTP).
+2. The header: `Authorization: Bearer <token>`.
+
+Start the server as described in [Connect Claude Code in two minutes](/docs/quickstart/claude-code/), then add it to your client with the syntax that client documents.
+
+:::note[Written from each client's documentation]
+The snippets below follow the configuration reference of each client. They have not yet been verified end to end against a live Meldframe server from inside these clients. If a field name changed in your client's version, trust the client's documentation over this page and keep the two facts above.
+:::
+
+## Codex
+
+Codex reads MCP servers from `config.toml` (`~/.codex/config.toml`, or `.codex/config.toml` in a trusted project). `bearer_token_env_var` names an environment variable that holds the token, so the secret never appears in the file:
+
+```toml
+[mcp_servers.meldframe]
+url = "http://127.0.0.1:8080/mcp"
+bearer_token_env_var = "MELDFRAME_AGENT_TOKEN"
+```
+
+Export the variable in the environment Codex starts from, then start Codex:
+
+```sh
+export MELDFRAME_AGENT_TOKEN=mf_dev_…
+codex
+```
+
+## Cursor
+
+Cursor reads remote servers from `mcp.json`, either `.cursor/mcp.json` in the project or `~/.cursor/mcp.json` for every project. A remote entry has a `url` instead of a `command`, and `headers` carry the token. `${env:NAME}` reads an environment variable so the secret stays out of the file:
+
+```json
+{
+  "mcpServers": {
+    "meldframe": {
+      "url": "http://127.0.0.1:8080/mcp",
+      "headers": {
+        "Authorization": "Bearer ${env:MELDFRAME_AGENT_TOKEN}"
+      }
+    }
+  }
+}
+```
+
+## Check the connection
+
+Ask the agent to call `whoami`. It answers with the workspace and actor your token stands for, your `clientKind` (`agent`), your `kind`, and the tiers you hold. With a development token you hold every tier: `read`, `change` and `delete`.
+
+Then try the [Hello, hero](/docs/quickstart/claude-code/#3-hello-hero) prompt from the Claude Code page. The loop is the same whatever the client: read with `get_tree`, write small atomic batches with `apply_commands`, look at the result with `capture`.
+
+## Hosted servers
+
+A deployment with sign-in enabled is an OAuth protected resource at `<origin>/mcp`. No token is copied by hand: the client signs you in through Gatehouse, and a person approves the agent's tiers on the **Connected agents** screen. See [Auth and Gatehouse](/docs/concepts/auth-gatehouse/).

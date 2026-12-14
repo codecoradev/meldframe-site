@@ -1,0 +1,86 @@
+---
+title: Variables that render
+description: How design variables are modelled in Meldframe, drawn on the canvas at their real value, exported as CSS custom properties, and imported back from a project's stylesheet.
+---
+
+A design's colours and sizes belong in **variables**, so that a change is made once and every mode follows. In Meldframe a variable is not a label next to a colour: it is the value the canvas draws, and the value the export writes as a CSS custom property.
+
+:::note[Variable or token?]
+On the canvas and in the tools the word is always _variable_. _Token_ names the source of an import: the design-token stylesheet the `import_tokens` tool reads.
+:::
+
+## The model
+
+```text
+Collection  root ── modes: light (default), dark
+Variable    color/brand-500   type color   light #3b82f6   dark #60a5fa
+Variable    color/surface     type color   light #ffffff   dark #0b1220
+Alias       color/accent  ──▶ points at color/brand-500
+Binding     a node's fill, radius or opacity holds {var: <id>} instead of a literal
+```
+
+- A **collection** holds variables that share **modes**. The first mode is the default.
+- A **variable** has a stable id, a name in lowercase segments joined by `/` (such as `color/brand-500`), a type (`color` or `number`) and one value per mode.
+- An **alias** is a variable whose value points at another variable.
+- A **binding** ties a node property to a variable. A bound field holds `{var: <id>}`, so the node never stores the literal.
+
+## Rendered on the canvas
+
+A frame bound to `color/surface` is painted with that variable's value for the mode you are looking at. Switching the mode is a view state and changes nothing in the file; setting a value is a change, and every node bound to the variable shows it at once. The canvas shows the value as it really is, OKLCH included.
+
+## Exported as CSS variables
+
+`export_frame` writes a frame as a whole HTML document. The variables the frame uses become custom properties on `:root`, named `--<collection>-<variable>` with the slash written as a dash, and one extra rule per mode other than the default:
+
+```css
+:root {
+  --root-surface: #ffffff;
+  --root-ink: #111827;
+}
+:root[data-mode-root='dark'] {
+  --root-surface: #0b1220;
+  --root-ink: #111827;
+}
+[data-node='card_7l7lo'] {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 320px;
+  height: 120px;
+  background-color: var(--root-surface);
+}
+[data-node='label_7l7lo'] {
+  color: var(--root-ink);
+}
+```
+
+Only the variables a frame uses are exported. Set the attribute `data-mode-<collection>` on the `html` element to see another mode. `format: "tailwind"` writes Tailwind v4 utilities on each element instead of one rule per node.
+
+Because the canvas and the export read the same resolved values, they draw the same colour for a bound field. The repository's browser test compares pixels of a capture and of the exported page.
+
+## Imported from your project's CSS
+
+`import_tokens` reads CSS text that your agent read from your project. Nothing is executed or fetched on the server. It accepts:
+
+- the custom properties of `:root`;
+- the custom properties of a rule that picks the dark mode: `.dark`, `[data-theme=dark]` or a `prefers-color-scheme: dark` query;
+- the custom properties of a Tailwind v4 `@theme` block.
+
+What lands in the file:
+
+- `@theme` variables go to a collection `theme` with one mode, `default`.
+- `:root` variables go to a collection `root` with the mode `light` and, when a dark rule sets any, `dark`. A variable the dark rule does not set keeps its light value in dark.
+- A name is lowercase, and a Tailwind namespace is split off with a slash: `--color-brand-500` becomes `color/brand-500`.
+- A value that is only `var(--x)` becomes an alias of that variable.
+- A hex colour is kept as written. `rgb`, `hsl`, `oklch` and `oklab` are converted to hex, and a colour outside sRGB is clamped. `rem` is 16 px.
+
+Shadows, font families, strings and computed values (`calc`, `clamp`, `color-mix`) are skipped, and the report lists each skip with a reason. A skip is not an error.
+
+## Two ways, on request
+
+Nothing watches your files and nothing pushes to them. Each direction runs when you ask your agent to run it, and you decide the source of truth per change:
+
+- **The CSS is the source.** Change the stylesheet, then change the file with variable commands. Do not import again: the collections are always `root` and `theme`, so a second import into the same file fails with `E_DUPLICATE_ID`.
+- **The canvas is the source.** Change the variable in the file, then export and copy the rules into the project.
+
+Step by step: [Import CSS tokens as variables](/docs/guides/import-tokens/) and [Two-way CSS export](/docs/guides/export-two-way/).

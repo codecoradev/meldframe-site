@@ -1,0 +1,89 @@
+---
+title: Auth and Gatehouse
+description: Who may do what in Meldframe — sign-in providers, agent grants with capped risk tiers, approvals for deletes, the call log, and development tokens for a local server.
+---
+
+Every call to Meldframe is made by a **principal**: a person or an agent. Every change is attributed to one actor. This page is about how a principal proves who it is, and who decides what it may do.
+
+## Sign-in providers
+
+A person signs in to the editor with one of two providers: **Google**, directly, or **Gatehouse (CodeCora ID)**, the CodeCora identity service. The set is closed in code. A provider says who the person is; it does not decide what they may do.
+
+Only Gatehouse is a provider an **agent** signs in through.
+
+## MCP as an OAuth protected resource
+
+A deployment with sign-in enabled publishes `<origin>/mcp` as an OAuth protected resource. No token is copied by hand:
+
+1. The client calls `/mcp` with no credential and receives a `401` with a `www-authenticate` challenge that points at `/.well-known/oauth-protected-resource/mcp`.
+2. That document names the resource, Gatehouse as the authorization server, and `offline_access` as the only scope.
+3. The client sends the person to Gatehouse, which issues a short-lived access token. The server keeps no copy of it.
+
+```text
+$ curl -si -X POST https://<origin>/mcp -H 'content-type: application/json' \
+    -H 'accept: application/json, text/event-stream' -d '{}'
+HTTP/1.1 401
+www-authenticate: Bearer resource_metadata="https://<origin>/.well-known/oauth-protected-resource/mcp"
+```
+
+## Grants: a person caps an agent's tiers
+
+The first call of a new token is `403 grant_pending`: the grant waits. The person opens the editor, presses **Connected agents**, ticks the tiers and presses **Approve**. The same token then works as the agent `agent:<grant id>`, and `whoami` reports `kind` `agent` and the `tiers` of the cap.
+
+| Code                     | Meaning                                                                                                                                              |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `grant_pending`          | The person has not allowed this client yet. Tell the person; do not loop.                                                                            |
+| `grant_requires_sign_in` | The person who owns this client has never signed in to the editor. They sign in once.                                                                |
+| `grant_limit`            | The person has too many grants. They remove one they no longer use.                                                                                  |
+| `grant_revoked`          | A `401` with an invalid-token challenge: the grant was revoked. Get a new token; if that is refused the same way, the person must press Allow again. |
+| `agent_required`         | The credential is a person's, and `/mcp` takes an agent's.                                                                                           |
+| `unauthenticated`        | The token is missing, unknown or ended.                                                                                                              |
+
+Revoking a grant ends the agent's session at once: its next call is refused and its open sockets close.
+
+## Risk tiers and policy
+
+Every tool carries a risk tier. A credential decides which tiers a caller may reach; a call above it is `forbidden`, and retrying changes nothing.
+
+| Tier       | What it covers                                    | Default policy | Examples                                                            |
+| ---------- | ------------------------------------------------- | -------------- | ------------------------------------------------------------------- |
+| **Read**   | Changes nothing.                                  | Auto           | `get_tree`, `get_nodes`, `get_variables`, `capture`, `export_frame` |
+| **Change** | Adds, updates or reorders content.                | Auto           | `apply_commands`, `import_tokens`, `make_variant`                   |
+| **Delete** | Removes a file or a frame that can hold children. | Ask            | `delete_file`, a `removeNode` of a frame                            |
+
+Policy is set per tier and may be overridden per agent. An agent holds only the tiers its grant is capped to. **Read is always in the cap** and is the whole cap until the person picks more.
+
+## Approvals: a delete waits for a person
+
+A delete of a frame (`removeNode` of a frame, sent as the only command of an `apply_commands` call) and `delete_file` are policy **Ask** for an agent. The person who owns the workspace answers:
+
+1. The agent sends the call once. The answer is `approval_required` with an `approvalId`. A row appears on the **Approvals** screen: who asked, which file, what kind of call, never the content. It lives for 15 minutes.
+2. The agent does not send the call again until the person says they approved it. Sending the same call while it is pending returns the same id.
+3. After the approval the agent sends the same call again, with the same `idempotencyKey` and the same `ifSeq`. It is written once.
+4. A denial leaves the call refused (`approval_denied`); an approval that ran out (`approval_expired`) asks again with a new key.
+
+At most 20 approvals can be open for an agent and 100 for a workspace; past that a call is refused as `approval_limit`.
+
+An approval is not a **review**. A review looks at batches after they were applied; an approval answers a call before it runs.
+
+## Everything is logged
+
+Every write call over REST, the socket or MCP, written or refused, and every MCP tool call, is logged with the workspace, the actor, the tool, the risk tier, the decision and the outcome. The log carries no content.
+
+## Development tokens
+
+On your own machine you need none of the above. A development token is a secret you choose, and the server's environment maps it to a workspace and an actor:
+
+```sh
+MELDFRAME_DEV_TOKENS="mf_dev_<editor>:ws_dev:agent:dev,mf_dev_<agent>:ws_dev:agent:claude" \
+MELDFRAME_REVIEWERS="agent:dev" \
+  cargo run -p meldframe-server --features dev
+```
+
+- An entry is `token:workspace:actor`. A token is 16 bytes or more.
+- `MELDFRAME_REVIEWERS` names the actors that are people. A token whose actor is listed may accept batches and make checkpoints; every other token is an agent and may do neither.
+- A development token holds every tier.
+- The server refuses to start with development tokens on an address that is not a loopback address, and it has no TLS.
+- Development tokens are read only by a server built with the `dev-tokens` cargo feature. A release build refuses them at start.
+
+The [quickstart](/docs/quickstart/claude-code/) uses `just dev`, which creates one such token for you.
