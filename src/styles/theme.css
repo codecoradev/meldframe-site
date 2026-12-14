@@ -1,0 +1,80 @@
+/*
+ * Tailwind v4 theme: maps the tokens in tokens.css onto utility namespaces.
+ * `inline` makes utilities reference the token value directly, so the semantic
+ * aliases can be re-pointed per context (see starlight.css) without a second theme.
+ */
+
+@source '../**/*.{astro,ts,tsx}';
+
+@theme inline {
+  /* Semantic, context-aware: brand on the landing, Starlight theme on docs */
+  --color-surface: var(--mf-surface);
+  --color-surface-raised: var(--mf-surface-raised);
+  --color-surface-sunken: var(--mf-surface-sunken);
+  --color-fg: var(--mf-fg);
+  --color-fg-soft: var(--mf-fg-soft);
+  --color-fg-muted: var(--mf-fg-muted);
+  --color-edge: var(--mf-edge);
+  --color-edge-strong: var(--mf-edge-strong);
+  --color-accent: var(--mf-accent-fg);
+  --color-accent-soft: var(--mf-accent-soft);
+  --color-on-accent: var(--mf-on-accent);
+  --color-ok: var(--mf-ok);
+  --color-ok-soft: var(--mf-ok-soft);
+  --color-warn: var(--mf-warn);
+  --color-warn-soft: var(--mf-warn-soft);
+  --color-danger: var(--mf-danger);
+  --color-danger-soft: var(--mf-danger-soft);
+
+  /* Brand primitives: fixed dark IDE look, for illustrations that must not re-theme */
+  --color-brand-bg: var(--brand-bg);
+  --color-brand-bg-subtle: var(--brand-bg-subtle);
+  --color-brand-panel: var(--brand-panel);
+  --color-brand-code: var(--brand-code);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-ink-soft: var(--brand-ink-secondary);
+  --color-brand-ink-muted: var(--brand-ink-muted);
+  --color-brand-accent: var(--brand-accent);
+  --color-brand-accent-strong: var(--brand-accent-strong);
+  --color-brand-ok: var(--brand-ok);
+  --color-brand-warn: var(--brand-warn);
+  --color-brand-danger: var(--brand-danger);
+
+  /* Typography */
+  --font-sans: var(--mf-font-sans);
+  --font-mono: var(--mf-font-mono);
+  --text-2xs: var(--mf-text-2xs);
+  --text-xs: var(--mf-text-xs);
+  --text-sm: var(--mf-text-sm);
+  --text-base: var(--mf-text-base);
+  --text-lg: var(--mf-text-lg);
+  --text-xl: var(--mf-text-xl);
+  --text-2xl: var(--mf-text-2xl);
+  --text-display: var(--mf-text-display);
+  --text-hero: var(--mf-text-hero);
+  --leading-tight: var(--mf-leading-tight);
+  --leading-snug: var(--mf-leading-snug);
+  --leading-normal: var(--mf-leading-normal);
+  --leading-relaxed: var(--mf-leading-relaxed);
+  --tracking-tight: var(--mf-tracking-tight);
+  --tracking-snug: var(--mf-tracking-snug);
+  --tracking-wide: var(--mf-tracking-wide);
+
+  /* Radius, elevation, motion */
+  --radius-xs: var(--mf-radius-xs);
+  --radius-sm: var(--mf-radius-sm);
+  --radius-md: var(--mf-radius-md);
+  --radius-lg: var(--mf-radius-lg);
+  --radius-xl: var(--mf-radius-xl);
+  --radius-pill: var(--mf-radius-pill);
+  --shadow-card: var(--mf-shadow-card);
+  --shadow-card-hover: var(--mf-shadow-card-hover);
+  --shadow-elevated: var(--mf-shadow-elevated);
+  --shadow-pill: var(--mf-shadow-pill);
+  --shadow-button: var(--mf-shadow-button);
+  --shadow-focus: var(--mf-shadow-focus);
+  --ease-out: var(--mf-ease-out);
+
+  /* Spacing: numeric utilities are multiples of --mf-space-1 (gap-4 = --mf-space-4) */
+  --spacing: var(--mf-space-1);
+}

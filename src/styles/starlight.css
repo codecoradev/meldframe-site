@@ -1,0 +1,101 @@
+/*
+ * Docs entry: Tailwind utilities without Preflight (Starlight owns the reset),
+ * with the semantic tokens re-pointed to Starlight's theme so shared components
+ * follow the reader's light/dark choice.
+ */
+
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities) source(none);
+@import './tokens.css';
+@import './theme.css';
+@import './components.css';
+
+/* Starlight declares its variables in `starlight.base`. Override inside the same layer:
+ * an unlayered rule would beat the light theme too. */
+@layer starlight.base {
+  :root,
+  :root[data-theme='dark'] {
+    --sl-font: var(--mf-font-sans);
+    --sl-font-mono: var(--mf-font-mono);
+
+    --sl-color-bg: var(--brand-bg);
+    --sl-color-bg-nav: var(--brand-panel);
+    --sl-color-bg-sidebar: var(--brand-bg-subtle);
+    --sl-color-bg-inline-code: var(--brand-elevated);
+    --sl-color-bg-accent: var(--brand-accent);
+
+    --sl-color-white: var(--brand-ink);
+    --sl-color-gray-1: var(--brand-ink);
+    --sl-color-gray-2: var(--brand-ink-secondary);
+    --sl-color-gray-3: var(--brand-ink-muted);
+    --sl-color-gray-4: var(--brand-ink-muted);
+    --sl-color-gray-5: var(--brand-elevated);
+    --sl-color-gray-6: var(--brand-panel);
+    --sl-color-black: var(--brand-bg);
+
+    --sl-color-accent-low: var(--brand-accent-tint);
+    --sl-color-accent: var(--brand-accent);
+    --sl-color-accent-high: var(--brand-accent-strong);
+    --sl-color-text-invert: var(--brand-ink-on-accent);
+
+    --sl-color-green: var(--brand-ok);
+    --sl-color-green-low: var(--brand-ok-soft);
+    --sl-color-red: var(--brand-danger);
+    --sl-color-red-low: var(--brand-danger-soft);
+    --sl-color-orange: var(--brand-warn);
+    --sl-color-orange-low: var(--brand-warn-soft);
+  }
+
+  :root[data-theme='light'] {
+    --sl-color-accent-high: var(--brand-accent-dim);
+  }
+}
+
+/* Semantic tokens follow Starlight in both themes. */
+:root {
+  --mf-surface: var(--sl-color-bg-nav);
+  --mf-surface-raised: var(--sl-color-bg-inline-code);
+  --mf-surface-sunken: var(--sl-color-bg-sidebar);
+  --mf-fg: var(--sl-color-gray-1);
+  --mf-fg-soft: var(--sl-color-text);
+  --mf-fg-muted: var(--sl-color-gray-3);
+  --mf-edge: var(--sl-color-hairline-light);
+  --mf-edge-strong: var(--sl-color-gray-4);
+  --mf-accent-fg: var(--sl-color-text-accent);
+  --mf-accent-soft: var(--sl-color-accent-low);
+  --mf-accent-fill: var(--sl-color-accent-high);
+  --mf-on-accent: var(--sl-color-bg);
+  --mf-ok: var(--sl-color-green);
+  --mf-ok-soft: var(--sl-color-green-low);
+  --mf-warn: var(--sl-color-orange);
+  --mf-warn-soft: var(--sl-color-orange-low);
+  --mf-danger: var(--sl-color-red);
+  --mf-danger-soft: var(--sl-color-red-low);
+  --mf-shadow-card: var(--sl-shadow-sm);
+  --mf-shadow-card-hover: var(--sl-shadow-md);
+  --mf-shadow-focus: 0 0 0 2px var(--sl-color-bg), 0 0 0 4px var(--sl-color-accent);
+}
+
+/* Welcome page: three entry doors. */
+@layer components {
+  .mf-doors {
+    @apply mt-6 grid grid-cols-[repeat(auto-fit,minmax(14rem,1fr))] gap-4;
+  }
+
+  .mf-door {
+    @apply text-fg no-underline;
+  }
+
+  .mf-door-label {
+    @apply font-mono text-xs tracking-wide text-accent uppercase;
+  }
+
+  .mf-door-title {
+    @apply text-lg font-semibold text-fg;
+  }
+
+  .mf-door-desc {
+    @apply m-0 text-sm leading-normal text-fg-soft;
+  }
+}

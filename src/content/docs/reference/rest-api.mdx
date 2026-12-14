@@ -1,0 +1,97 @@
+---
+title: REST API
+description: The routes a Meldframe server serves under /v1 — files, the write path, live streams, batches, checkpoints, assets, session, grants and approvals.
+---
+
+The server serves three transports over one write path: MCP at `/mcp`, REST under `/v1`, and two live sockets. This page lists the REST routes. The authority is the repository: `docs/architecture.md` for the write path and `docs/operations.md` for running the server.
+
+- **Base URL:** the address the server listens on (`MELDFRAME_LISTEN`). Locally, `http://127.0.0.1:8080`.
+- **Credential:** every route but `/v1/health` takes `Authorization: Bearer <token>`. Over a deployment with sign-in, the token is issued by Gatehouse.
+- **Bodies:** JSON, at most 4096 bytes for a write (`415 unsupported_media_type` otherwise, `413 too_large` above the limit).
+- **Errors:** `{"error":{"code":"…","message":"…"}}` with a stable lower-case or `E_` code. See [Error codes](/docs/reference/error-codes/).
+
+## Health
+
+| Method and route | Purpose                  |
+| ---------------- | ------------------------ |
+| `GET /v1/health` | Liveness. No credential. |
+
+## Files
+
+| Method and route          | Purpose                                                                                                                          |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /v1/files`           | List the files of the workspace, newest first. A page is 1 to 100 files, 50 by default, with an opaque cursor.                   |
+| `POST /v1/files`          | Create an empty file. Refused with `409 files_full` at 500 files.                                                                |
+| `GET /v1/files/{file}`    | Read a file.                                                                                                                     |
+| `PATCH /v1/files/{file}`  | Set or clear the file title (at most 128 characters and 512 bytes, one line).                                                    |
+| `DELETE /v1/files/{file}` | Delete a file and everything kept for it. Final: there is no undo and no trash. An agent's delete waits for a person's approval. |
+
+## The write path
+
+| Method and route                     | Purpose                                                                              |
+| ------------------------------------ | ------------------------------------------------------------------------------------ |
+| `POST /v1/files/{file}/tools/{tool}` | Submit ops to a tool. Body: `{"ops": [{"key", "command", "ifSeq"?, "deps"?}]}`.      |
+| `GET /v1/ws`                         | Submit socket. Text frames of `{"id", "tool", "file", "ops"}`, one reply frame each. |
+
+Both end in the same handler as MCP. A REST call passes `atomic: false`; over MCP, `apply_commands` checks a multi-command call as a whole.
+
+## Live streams
+
+| Method and route                  | Purpose                                                                                                                                                                                          |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `GET /v1/live/{file}?after={seq}` | One WebSocket stream for one file: accepted changes, numbered and replayable from `after`, plus ephemeral hints (agent touch, capture requests, progress). Send a JSON `ping` within 45 seconds. |
+
+A stream that falls behind is resynchronised and dropped when it stalls; a full per-stream queue drops the frame and sends a resync marker.
+
+## Batches, review and history
+
+| Method and route                             | Purpose                                                                          |
+| -------------------------------------------- | -------------------------------------------------------------------------------- |
+| `GET /v1/files/{file}/batches`               | The numbered batches of a file with their notes and review states.               |
+| `PUT /v1/files/{file}/batches/{n}/review`    | Set the review state of batch `n` (`accepted` or `needs_review`). A person only. |
+| `GET /v1/files/{file}/changes`               | The change log of a file.                                                        |
+| `GET /v1/files/{file}/checkpoints`           | List the checkpoints of a file.                                                  |
+| `POST /v1/files/{file}/checkpoints`          | Create a checkpoint with a name.                                                 |
+| `GET /v1/files/{file}/checkpoints/{n}/state` | The file as it was at checkpoint `n`.                                            |
+
+## Assets
+
+| Method and route      | Purpose                                                                                      |
+| --------------------- | -------------------------------------------------------------------------------------------- |
+| `POST /v1/assets`     | Upload an image (png, jpeg, webp or gif; svg is refused) as the raw body. Content-addressed. |
+| `GET /v1/assets`      | List the assets of the workspace.                                                            |
+| `GET /v1/assets/{id}` | Read an asset, with `nosniff` and a no-script CSP.                                           |
+
+## Session and grants
+
+| Method and route                    | Purpose                                                       |
+| ----------------------------------- | ------------------------------------------------------------- |
+| `GET /v1/auth/providers`            | The sign-in providers this server offers.                     |
+| `POST /v1/auth/login`               | Start a sign-in with a provider.                              |
+| `GET /v1/auth/callback`             | The provider's redirect target.                               |
+| `POST /v1/auth/backchannel-logout`  | The provider's logout notification.                           |
+| `GET /v1/session`                   | Who the current credential is.                                |
+| `POST /v1/session/logout`           | End the current sign-in session.                              |
+| `DELETE /v1/session/sessions/{id}`  | Revoke one of the person's sign-in sessions.                  |
+| `GET /v1/grants`                    | The agent grants of the person.                               |
+| `DELETE /v1/grants/{id}`            | Revoke a grant. The agent's next call is `401 grant_revoked`. |
+| `POST /v1/grants/{id}/approve`      | Approve a pending grant with a tier cap.                      |
+| `POST /v1/grants/{id}/deny`         | Deny a pending grant.                                         |
+| `POST /v1/grants/{id}/allow-again`  | Give a revoked grant a new cap.                               |
+| `POST /v1/grants/{id}/retry-revoke` | Retry a revoke that failed at the identity provider.          |
+| `GET /v1/approvals`                 | The pending approvals of the workspace.                       |
+| `POST /v1/approvals/{id}/decision`  | Answer an approval. Only a person may.                        |
+
+## Status codes
+
+| Status | Meaning                                                                                                                            |
+| ------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `401`  | No credential, an unknown or ended one (`unauthenticated`), or a revoked grant (`grant_revoked`, with an invalid-token challenge). |
+| `403`  | The credential is known and may not: `forbidden`, `grant_pending`, `grant_requires_sign_in`, `grant_limit`, `agent_required`.      |
+| `409`  | `files_full`: the workspace holds 500 files.                                                                                       |
+| `413`  | `batch_too_large`, `too_large` (the body limit), `quota_storage` (do not retry).                                                   |
+| `415`  | `unsupported_media_type`.                                                                                                          |
+| `429`  | `quota_ops_per_minute`, `rate_limited`. Retryable; `Retry-After` says when. A refused batch was not counted.                       |
+| `503`  | `unavailable` (busy, or a file that failed its load check), `connections_full`. Retry with the same `idempotencyKey`.              |
+
+A refused write leaves the file unchanged, so a caller can always correct the op and send it again.

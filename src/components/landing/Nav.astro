@@ -1,0 +1,93 @@
+---
+import Logo from '../Logo.astro';
+import { QUICKSTART_URL, REPO_URL } from '../../data/site';
+
+const links = [
+  { href: '/#how-it-works', label: 'How it works' },
+  { href: '/#features', label: 'Features' },
+  { href: '/#mcp', label: 'MCP' },
+  { href: '/docs/', label: 'Docs' },
+];
+
+const linkClass =
+  'inline-flex h-11 items-center rounded-full px-3 text-sm text-fg-soft transition-colors duration-(--mf-duration-fast) ease-out hover:bg-surface-raised hover:text-fg';
+---
+
+<header class="pointer-events-none fixed inset-x-0 top-4 z-(--mf-z-nav) flex justify-center px-(--mf-container-pad)">
+  <nav
+    aria-label="Main"
+    class="pointer-events-auto flex h-14 w-full max-w-(--mf-container-max) items-center justify-between gap-3 rounded-full bg-(--brand-glass) py-2 pr-2 pl-4 shadow-pill backdrop-blur-xl"
+  >
+    <a href="/" class="rounded-full" aria-label="Meldframe home">
+      <Logo />
+    </a>
+
+    <ul class="hidden items-center gap-1 md:flex">
+      {links.map((link) => (
+        <li>
+          <a href={link.href} class={linkClass}>
+            {link.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+
+    <div class="flex items-center gap-1">
+      <a
+        href={REPO_URL}
+        class="inline-flex h-11 w-11 items-center justify-center rounded-full text-fg-soft transition-colors duration-(--mf-duration-fast) ease-out hover:bg-surface-raised hover:text-fg"
+        aria-label="Meldframe on GitHub"
+      >
+        <svg
+          width="1.125rem"
+          height="1.125rem"
+          viewBox="0 0 16 16"
+          fill="currentColor"
+          aria-hidden="true"
+        >
+          <path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656"></path>
+        </svg>
+      </a>
+      <a href={QUICKSTART_URL} class="mf-btn mf-btn-primary hidden sm:inline-flex">
+        Connect your agent
+      </a>
+
+      <details class="relative md:hidden">
+        <summary
+          class="inline-flex h-11 w-11 cursor-pointer list-none items-center justify-center rounded-full text-fg-soft transition-colors duration-(--mf-duration-fast) ease-out hover:bg-surface-raised hover:text-fg [&::-webkit-details-marker]:hidden"
+          aria-label="Open menu"
+        >
+          <svg
+            width="1.125rem"
+            height="1.125rem"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <path d="M2 4h12M2 8h12M2 12h12"></path>
+          </svg>
+        </summary>
+        <div class="absolute top-12 right-0 flex w-56 flex-col gap-1 rounded-lg bg-brand-panel p-2 shadow-elevated ring-1 ring-(--brand-border-default)">
+          {links.map((link) => (
+            <a href={link.href} class={linkClass}>
+              {link.label}
+            </a>
+          ))}
+          <a href={QUICKSTART_URL} class="mf-btn mf-btn-primary mt-1">
+            Connect your agent
+          </a>
+        </div>
+      </details>
+    </div>
+  </nav>
+</header>
+
+<script>
+  // Close the mobile menu once a link inside it is chosen.
+  for (const menu of document.querySelectorAll('details a')) {
+    menu.addEventListener('click', () => menu.closest('details')?.removeAttribute('open'));
+  }
+</script>

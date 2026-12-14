@@ -1,0 +1,65 @@
+---
+title: Error codes
+description: The stable codes a refused call carries, sorted by what an agent should do next — change and resend, wait and resend, wait for a person, or stop.
+---
+
+Every refusal in Meldframe carries a stable `code`. Once released, a code never changes meaning and is never reused; the English message may be reworded, so match on the code, not on the message. A refused command leaves the file unchanged.
+
+Over MCP a tool error is a result with `isError` true and a body `{ok: false, error: {code, message, retryable}}`. The message names the command by `index` when one command of an atomic batch is the cause.
+
+This page lists the codes you meet most. The complete, canonical tables are in the repository: [`docs/error-codes.md`](https://github.com/codecoradev/meldframe/blob/develop/docs/error-codes.md).
+
+## Three families
+
+| Family                   | Shape                                                        | Where it comes from                                                |
+| ------------------------ | ------------------------------------------------------------ | ------------------------------------------------------------------ |
+| Core codes               | `E_` followed by SCREAMING_SNAKE, such as `E_NODE_NOT_FOUND` | One command is invalid. The message names the command by index.    |
+| Gate refusal codes       | lower-case, such as `conflict`                               | The gate refused the whole call: policy, quota, or a malformed op. |
+| Approval and grant codes | lower-case, such as `approval_required`                      | A person has to answer.                                            |
+
+## Change the call and send it again
+
+| Code                                              | Meaning                                                                                                                                                      | Next step                                                                   |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------- |
+| `conflict`                                        | Someone changed a node your call touches since your read. The error lists what changed.                                                                      | Read again and redo your change on what is there now, with a fresh `ifSeq`. |
+| `invalid`                                         | A malformed call: a missing or bad `idempotencyKey`, an `ifSeq` more than 2000 changes behind the file, a bad file id, a bad `note`, more than 100 commands. | Fix the call as the message says.                                           |
+| `bad_request`                                     | The arguments do not fit the tool's input schema.                                                                                                            | Fix the arguments.                                                          |
+| `E_NODE_NOT_FOUND`                                | A node id in the command does not exist.                                                                                                                     | Read the tree again and use an id that exists.                              |
+| `E_DUPLICATE_ID`                                  | An added node, collection or variable uses an id that is taken.                                                                                              | Choose a fresh id, or edit the existing one.                                |
+| `E_PARENT_NOT_FOUND`, `E_PARENT_NOT_FRAME`        | The new parent does not exist, or is not a frame.                                                                                                            | Add a frame first, or choose a frame as parent.                             |
+| `E_OUT_OF_RANGE`, `E_TOO_LONG`, `E_INVALID_COLOR` | A number, a string or a colour is outside what its field allows.                                                                                             | Send a value inside the range named in the message.                         |
+| `E_TYPE_MISMATCH`                                 | A value, alias or binding has another type than the variable or field it is for.                                                                             | `fill` takes a colour; `radius` and `opacity` take a number.                |
+| `E_VARIABLE_IN_USE`                               | A variable that a node field is bound to or another variable aliases cannot be removed.                                                                      | Unbind those fields first.                                                  |
+| `batch_too_large`                                 | More ops than the batch limit (100).                                                                                                                         | Split the call into calls of at most the limit.                             |
+| `E_IMPORT_TOO_LARGE`                              | The CSS text given to `import_tokens` is over 256 KiB.                                                                                                       | Send a smaller text, in parts.                                              |
+
+## Send the same call again, after waiting
+
+| Code                                        | Meaning                                  | Next step                                                                                                                              |
+| ------------------------------------------- | ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `quota_ops_per_minute`, `rate_limited`      | Too much this minute.                    | Wait for the time in the reply, then send the same call again. The refused call was not counted.                                       |
+| `unavailable`, `timeout`, `request_timeout` | The server was busy or the store failed. | Send the same call with the same `idempotencyKey`: nothing is written twice. If you do not know whether it landed, ask `batch_status`. |
+
+## Wait for a person
+
+| Code                                                     | Meaning                                                                     | Next step                                                                                           |
+| -------------------------------------------------------- | --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `approval_required`                                      | A delete waits for a person's approval. The answer carries an `approvalId`. | Tell the person. After they approve, send the same call with the same `idempotencyKey` and `ifSeq`. |
+| `approval_denied`, `approval_expired`                    | The person said no, or did not answer in time.                              | Do not send it again unchanged.                                                                     |
+| `approval_limit`                                         | Too many approvals are open.                                                | Wait for the person to answer some.                                                                 |
+| `grant_pending`, `grant_requires_sign_in`, `grant_limit` | Your client is not allowed yet.                                             | Tell the person; see [Auth and Gatehouse](/docs/concepts/auth-gatehouse/).                          |
+| `grant_revoked`                                          | A `401` with an invalid-token challenge.                                    | Get a new access token; if that is refused the same way, the person has to allow the client again.  |
+
+## Do not repeat
+
+| Code                                         | Meaning                                                                                                                                                                             | Next step                                                             |
+| -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| `forbidden`                                  | The policy refused the call: the tool needs a tier you do not hold, a frame delete shared a call with other commands, or a `removeNode` shared a call with `addNode` or `reparent`. | Check your tiers with `whoami`. Send removals in a call of their own. |
+| `approval_denied`                            | The person denied the delete.                                                                                                                                                       | Ask the person before you ask again.                                  |
+| `client_kind_refused`, `client_too_old`      | The server does not accept this kind or version of client.                                                                                                                          | Tell the person.                                                      |
+| `quota_storage`, `files_full`, `review_full` | A limit of the workspace is reached.                                                                                                                                                | Free room, or tell the person.                                        |
+| `not_found`                                  | The file or the batch is not there for you.                                                                                                                                         | Read the file list again.                                             |
+
+## Capture
+
+`capture` changes nothing, so you may always try it again. Its refusals say what is missing: `no_file_selected`, `room_mismatch`, `no_capable_client`, `stale_client`, `node_not_found`, `too_large`. See [The capture relay](/docs/concepts/capture/).

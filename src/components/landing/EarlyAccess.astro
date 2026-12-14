@@ -1,0 +1,57 @@
+---
+import { EARLY_ACCESS_ENDPOINT, QUICKSTART_URL, RELEASES_URL } from '../../data/site';
+---
+
+<section class="mf-section border-t border-edge" aria-labelledby="early-title">
+  <div class="mf-container">
+    <div class="relative flex flex-col items-center gap-6 overflow-hidden rounded-xl bg-surface px-6 py-12 text-center shadow-card md:px-12">
+      <div
+        class="pointer-events-none absolute inset-0 bg-(--brand-glow-hero)"
+        aria-hidden="true"
+      ></div>
+      <div class="relative flex max-w-2xl flex-col gap-3">
+        <p class="mf-eyebrow">Early access</p>
+        <h2 id="early-title" class="mf-section-title">
+          Run Meldframe before it ships
+        </h2>
+        <p class="mf-section-lead">
+          Meldframe is in active development. Clone the repository, start the server and connect
+          your agent today.
+        </p>
+      </div>
+
+      {EARLY_ACCESS_ENDPOINT ? (
+        <form
+          method="post"
+          action={EARLY_ACCESS_ENDPOINT}
+          class="relative flex w-full max-w-md flex-col gap-3 sm:flex-row"
+        >
+          <label class="sr-only" for="early-access-email">
+            Work email
+          </label>
+          <input
+            id="early-access-email"
+            type="email"
+            name="email"
+            required
+            autocomplete="email"
+            placeholder="you@company.com"
+            class="box-border min-h-11 flex-1 rounded-md border-0 bg-surface-sunken px-4 py-2 text-sm text-fg shadow-card transition-[box-shadow] duration-(--mf-duration-fast) ease-out placeholder:text-fg-muted focus:shadow-focus focus:outline-none"
+          />
+          <button type="submit" class="mf-btn mf-btn-primary">
+            Request early access
+          </button>
+        </form>
+      ) : (
+        <div class="relative flex flex-wrap justify-center gap-3">
+          <a href={QUICKSTART_URL} class="mf-btn mf-btn-primary">
+            Connect your agent
+          </a>
+          <a href={RELEASES_URL} class="mf-btn mf-btn-secondary">
+            Watch the releases
+          </a>
+        </div>
+      )}
+    </div>
+  </div>
+</section>

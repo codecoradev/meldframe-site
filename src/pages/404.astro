@@ -1,0 +1,27 @@
+---
+import LandingLayout from '../layouts/LandingLayout.astro';
+---
+
+<LandingLayout
+  title="Page not found | Meldframe"
+  description="This page does not exist. Go to the Meldframe landing page or open the documentation."
+  noindex
+>
+  <section class="mf-container flex min-h-[70dvh] flex-col items-center justify-center gap-6 pt-32 pb-16 text-center">
+    <p class="mf-eyebrow mf-mono-num">404</p>
+    <h1 class="m-0 text-display leading-tight font-semibold tracking-tight text-fg">
+      This frame is not on the canvas
+    </h1>
+    <p class="m-0 max-w-md text-base leading-relaxed text-fg-soft">
+      The page moved, was reverted, or never existed. Start from the landing page or the docs.
+    </p>
+    <div class="flex flex-wrap justify-center gap-3">
+      <a href="/" class="mf-btn mf-btn-primary">
+        Back to the landing page
+      </a>
+      <a href="/docs/" class="mf-btn mf-btn-secondary">
+        Open the docs
+      </a>
+    </div>
+  </section>
+</LandingLayout>

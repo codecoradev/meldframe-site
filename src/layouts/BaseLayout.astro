@@ -1,0 +1,77 @@
+---
+import '../styles/global.css';
+import { token } from '../lib/tokens';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Path of the Open Graph image under `public/`. */
+  image?: string;
+  /** Text that stands in for the Open Graph image. */
+  imageAlt?: string;
+  /** Set on pages that must not be indexed (error pages). */
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description,
+  image = '/og/default.png',
+  imageAlt = 'Meldframe: an agent-first design canvas with a dark editor, live tokens and an audited agent batch.',
+  noindex = false,
+} = Astro.props;
+
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const imageUrl = new URL(image, Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex ? (
+      <meta name="robots" content="noindex, nofollow" />
+    ) : (
+      <link rel="canonical" href={canonical} />
+    )}
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta name="theme-color" content={token('--brand-bg')} />
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/inter-latin.woff2" crossorigin />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="/fonts/jetbrains-mono-latin.woff2"
+      crossorigin
+    />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Meldframe" />
+    <meta property="og:locale" content="en_US" />
+    {!noindex && <meta property="og:url" content={canonical} />}
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={imageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={imageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={imageUrl} />
+    <slot name="head" />
+  </head>
+  <body>
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-(--mf-z-nav) focus:rounded-md focus:bg-surface focus:px-4 focus:py-2 focus:text-sm focus:text-fg focus:shadow-card"
+    >
+      Skip to content
+    </a>
+    <slot />
+  </body>
+</html>

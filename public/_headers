@@ -1,0 +1,16 @@
+# Immutable caching for hashed/static assets (CF Pages)
+# NOTE: /pagefind/* intentionally NOT cached immutable — its entry files keep
+# stable names but change content on each build (stale search index risk).
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/og/*
+  Cache-Control: public, max-age=86400
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY

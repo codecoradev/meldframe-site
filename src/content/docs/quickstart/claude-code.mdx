@@ -1,0 +1,87 @@
+---
+title: Connect Claude Code in two minutes
+description: Start the Meldframe server from a checkout, add its MCP endpoint to Claude Code with one command, and watch the agent build a hero in the open editor.
+---
+
+This page takes you from a clean checkout to an agent that edits a file on your machine through MCP, with the editor open beside it. It covers the local development setup: the server runs on your machine and the agent proves who it is with a development token. [Auth and Gatehouse](/docs/concepts/auth-gatehouse/) describes the sign-in path for hosted deployments.
+
+## What you need
+
+- The Rust toolchain (`cargo`) and a checkout of [codecoradev/meldframe](https://github.com/codecoradev/meldframe).
+- An MCP client that supports streamable HTTP and a bearer header. The commands below are for Claude Code (`claude`).
+- For `just dev`: Postgres, through Docker or local binaries.
+- For the editor beside the agent: `just`, Node, Python 3.11 or newer, and the `wasm-bindgen-cli` of the Rune lock (see the Rune web app entries in the repository's `AGENTS.md`).
+
+## 1. Start the server
+
+```sh
+cp .env.example .env
+just dev
+```
+
+`just dev` starts Postgres, loads the seed (workspace `ws_dev`, file `file_dev`), creates a development token on the first run, saves it to `.dev-token` (git-ignored), prints it once, and serves `http://127.0.0.1:8080`.
+
+Check it from another terminal:
+
+```sh
+curl http://127.0.0.1:8080/v1/health
+```
+
+No token is needed for the health route.
+
+:::caution[One token is one person]
+`just dev` lists the token's actor in `MELDFRAME_REVIEWERS`, which makes the token a person. An agent that uses the same token _is_ that person: it can accept its own batches. Fine for a first look. To see the review rules in action, start the server by hand with one token for you and one for the agent (option B in the repository's `docs/quickstart-agent.md`).
+:::
+
+## 2. Give Claude Code the endpoint and the token
+
+The MCP endpoint is `http://127.0.0.1:8080/mcp`, and the token travels in the header `Authorization: Bearer <token>`. The script `tools/connect-claude.sh` assembles the Claude Code command from those two facts and prints it. It starts nothing and writes nothing:
+
+```sh
+tools/connect-claude.sh
+```
+
+Run the line it prints:
+
+```sh
+claude mcp add --transport http meldframe http://127.0.0.1:8080/mcp \
+  --header "Authorization: Bearer mf_dev_…"
+```
+
+Claude Code keeps the header in its own configuration; `claude mcp remove meldframe` takes it out again.
+
+:::danger[The line holds a secret]
+The printed command carries the token. It lands in your shell history (start the line with a space under `HISTCONTROL=ignorespace`), in the terminal scrollback and in any screenshot. Never put it, or a file that holds the header, in a repository.
+:::
+
+## 3. Hello, hero
+
+Open the editor on a new file, as the person:
+
+```sh
+just web-rune-live
+```
+
+Then open `http://127.0.0.1:8091/?live=1&file=hello`. In Claude Code, ask for a hero on that file:
+
+> Use the meldframe tools. Read the file `hello` with get_tree, then build a landing hero in it: a frame with a heading, a line of text and a button. Give every node a name that says what it is.
+
+The agent reads the file, builds the hero in one atomic batch, and the editor shows it without a reload, with the agent's actor on the nodes it changed.
+
+Now move the heading yourself and ask the agent to change it. Its edit is checked against what it last read: the call carries the sequence number of that read as `ifSeq`, and because you moved the heading since, the call is refused with `conflict` instead of overwriting your work. The agent reads again and redoes the change on the new state.
+
+## What just happened
+
+- The agent called `whoami` and `get_tree` before it wrote. Reads are safe to repeat.
+- `apply_commands` wrote the hero as one batch: either every command lands or none does.
+- Every command carried the actor `agent:claude`, so the layers panel and the Activity panel show whose work is whose.
+- The whole exchange used the same write path as your own edits. See [the One Command pipeline](/docs/concepts/one-command-pipeline/).
+
+## Limits of the development setup
+
+- **Development tokens only.** No sign-in, no expiry, no revocation short of restarting the server.
+- **Loopback only.** The server refuses to start with development tokens on an address that is not a loopback address, and it has no TLS.
+- **Memory.** Without `DATABASE_URL`, files, batches and checkpoints are gone when the server stops.
+- **Release builds refuse development tokens.** A release needs the sign-in configuration instead.
+
+Next: [variables that render](/docs/concepts/tokens/), [batches you can audit](/docs/concepts/batches/), or the [MCP tools reference](/docs/reference/mcp-tools/).

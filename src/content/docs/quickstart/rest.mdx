@@ -1,0 +1,88 @@
+---
+title: Use REST and curl
+description: Talk to a Meldframe server without an agent — check health, list the MCP tools with a JSON-RPC call, list files, and submit ops over the REST write route.
+---
+
+The server serves three transports over the same write path: MCP at `/mcp`, REST under `/v1`, and two live sockets. This page shows each one with `curl`. Start the server as described in [Connect Claude Code in two minutes](/docs/quickstart/claude-code/).
+
+## Health
+
+```sh
+curl http://127.0.0.1:8080/v1/health
+```
+
+No token is needed.
+
+## List the MCP tools
+
+The MCP endpoint speaks JSON-RPC over streamable HTTP. It wants `Accept: application/json, text/event-stream` on a POST, which MCP clients send by default. The `printf` keeps the token out of the argument list:
+
+```sh
+printf 'header = "Authorization: Bearer %s"\n' "$MELDFRAME_AGENT_TOKEN" |
+  curl -s --config - \
+    -H 'accept: application/json, text/event-stream' \
+    -H 'content-type: application/json' \
+    -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' \
+    http://127.0.0.1:8080/mcp
+```
+
+The answer is the tool list. With no token, or a wrong one, the server answers HTTP 401 with `{"error":{"code":"unauthenticated",…}}` before any MCP work. The tools are documented on the [MCP tools reference](/docs/reference/mcp-tools/).
+
+## List the files of the workspace
+
+```sh
+curl -H "Authorization: Bearer $MELDFRAME_AGENT_TOKEN" http://127.0.0.1:8080/v1/files
+```
+
+A page holds 1 to 100 files, 50 by default, newest first. Each item carries the `id` that every tool and route takes as the file.
+
+## Submit ops over REST
+
+The write route is `POST /v1/files/{file}/tools/{tool}`. Its body is JSON with an `ops` array, and each op is what every transport sends:
+
+```json
+{
+  "ops": [
+    {
+      "key": "cta-01:1",
+      "command": {
+        "type": "addNode",
+        "node": {
+          "id": "cta",
+          "type": "rect",
+          "name": "CTA",
+          "parentId": "hero",
+          "sw": "fill",
+          "sh": "fill"
+        }
+      },
+      "ifSeq": 184
+    }
+  ]
+}
+```
+
+| Field     | Meaning                                                                                                                                             |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `key`     | The idempotency key of the op. The same key sent again writes nothing twice.                                                                        |
+| `command` | One Command: `addNode`, `updateNode`, `removeNode`, `reparent`, `reorder`, or a variable command, in the shape the `apply_commands` tool documents. |
+| `ifSeq`   | Optional. The sequence number of your last read. A node changed since then refuses the op with `conflict`.                                          |
+| `deps`    | Optional. Keys of your own pending ops this one was built on.                                                                                       |
+
+A write body is `application/json` of at most 4096 bytes. Over REST and the socket, a call is not atomic by default; over MCP, `apply_commands` checks a multi-command call as a whole.
+
+The server answers with the accepted ops and their sequence numbers, or a refusal with a stable code. [Error codes](/docs/reference/error-codes/) lists the ones you meet most.
+
+## Follow the file live
+
+`GET /v1/live/{file}?after={seq}` upgrades to a WebSocket that streams one file: accepted changes, numbered and replayable from a cursor, plus ephemeral hints such as an agent's touch ring or a capture request. Send a JSON `ping` within 45 seconds to keep the stream open.
+
+`GET /v1/ws` is the submit socket: text frames of `{"id", "tool", "file", "ops"}`, one reply frame each. It ends in the same handler as REST and MCP.
+
+## What to use when
+
+- **You are an agent, or you build one:** use MCP. It carries the tool text, the risk tiers and the approvals, and `whoami` tells you your limits.
+- **You write a script or a test:** REST is enough. The body limit and the lack of atomicity are the price of the thin transport.
+- **You build a client that shows the file:** the live socket is the only way to see other actors' changes as they land.
+
+The full route list is on the [REST API](/docs/reference/rest-api/) page.

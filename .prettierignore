@@ -1,0 +1,14 @@
+dist/
+.astro/
+node_modules/
+bun.lock
+
+# The brief and the working rules are the owner's documents.
+/docs/
+AGENTS.md
+BRIEF.md
+MISSION-REPORT.md
+
+# Written by scripts/sync-mcp-tools.mjs.
+src/data/tools.json
+src/content/docs/reference/mcp-tools.mdx

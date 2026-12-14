@@ -1,0 +1,85 @@
+---
+title: Two-way CSS export
+description: Bind nodes to variables, export a frame as HTML with CSS custom properties, place the rules in the project, and keep canvas and stylesheet in sync in both directions.
+---
+
+A design on the canvas becomes code through `export_frame`. This guide goes from bound nodes to a stylesheet in your project, and back. The model is in [Variables that render](/docs/concepts/tokens/).
+
+## 1. Design with variables bound
+
+> In the Meldframe file `<file>`, build the card as a frame with a text inside it. Bind the frame's fill to the variable `surface` and the text's colour to `ink` with `updateNode` or `addNode` and `{var: <id>}`; take the ids from `get_variables`. Do not write a hex colour where a variable exists. Then call `export_frame` for the frame with `format: "css"` and write the `<style>` content into `src/styles/card.css`. Tell me what the report says under `unsupported` and `warnings`.
+
+A field bound to a variable holds `{var: <id>}`. `fill` takes a colour variable; `radius` and `opacity` take a number variable.
+
+## 2. What the export looks like
+
+`export_frame` returns a whole HTML document. The variables the frame uses become custom properties on `:root`, and a bound field becomes `var(--…)`. From a frame and a text, both bound:
+
+```css
+:root {
+  --root-surface: #ffffff;
+  --root-ink: #111827;
+}
+:root[data-mode-root='dark'] {
+  --root-surface: #0b1220;
+  --root-ink: #111827;
+}
+[data-node='card_7l7lo'] {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 320px;
+  height: 120px;
+  overflow: hidden;
+  background-color: var(--root-surface);
+}
+[data-node='label_7l7lo'] {
+  position: absolute;
+  left: 16px;
+  top: 16px;
+  width: 200px;
+  height: 24px;
+  font-size: 16px;
+  line-height: 20px;
+  color: var(--root-ink);
+}
+```
+
+- Only the variables a frame uses are exported.
+- One rule per mode other than the default: `:root[data-mode-<collection>="<mode>"]`. Set that attribute on the `html` element to see the mode.
+- Pass `modes`, an object of collection id to mode id, to export a mode other than the default.
+- `format: "tailwind"` writes Tailwind v4 utilities on each element instead.
+
+An alias is exported as `var(--target)`. A `rem` is written as pixels.
+
+## 3. Where to put it in the project
+
+- The `:root` rules (the variable block) go into the project's global stylesheet, or a file it imports. They replace the hand-written block that was there.
+- The node rules go into the component's stylesheet. The `data-node` selectors and the absolute positions are the canvas's boxes; adapt them to the component's markup.
+- Images are referenced, not included. The font is `inter.woff2` next to the document.
+
+## 4. The other direction
+
+`import_html` is the inverse: give it the `html` an export returned, and the `css` the Tailwind form returned with it, and the nodes come back with new ids. More generally, read a section of the project's own page and send the HTML and the inlined CSS: the importer adds nodes, never changes one, and it has no `ifSeq`.
+
+```json
+{
+  "file": "<file>",
+  "name": "Pricing section",
+  "html": "<section>…</section>",
+  "css": "…the style sheets the page links, inlined…",
+  "dryRun": true,
+  "idempotencyKey": "pricing-import-1"
+}
+```
+
+Send one section at a time: an import is one atomic batch of at most 100 nodes. Always `dryRun` first and read `unsupported`, `skipped` and `assets` before you write.
+
+## 5. Keeping both sides true
+
+The loop is request-driven. Nothing watches your files and nothing pushes to them. Decide the source of truth per change:
+
+- **The CSS is the source.** Change the stylesheet, then change the file with variable commands through `apply_commands`. Do not import again.
+- **The canvas is the source.** Change the variable in the file, then export and copy the rules into the project.
+
+Because the canvas and the export read the same resolved values, a bound field draws the same colour on both sides. [Import CSS tokens as variables](/docs/guides/import-tokens/) covers the first trip from stylesheet to canvas.

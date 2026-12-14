@@ -1,0 +1,56 @@
+---
+title: The capture relay
+description: How an agent sees its own work — the capture tool asks an editor that has the file open to render a node or page to PNG, and the relay hands the image back.
+---
+
+An agent that cannot look at what it built is working blind. Meldframe's answer is **capture**: an image of a node or a frame, requested by an agent to see its own work. The principle in the concept document is short: verification through capture.
+
+## The flow
+
+```text
+agent ── capture {file, nodeId} ──▶ MCP ──▶ the capture relay
+                                            │ finds an editor with the file open
+                                            ▼
+editor ◀── render request ──────────────────┘
+   │ renders the node at the asked scale
+   └── uploads the PNG ──▶ relay ──▶ the agent receives the image
+```
+
+The server does not render. It **relays**: an editor announces that it can capture for the file it has open, and the relay forwards the request to one that can. This is why a capture needs an editor open on the file.
+
+## What the tool takes
+
+| Argument | Meaning                                                                        |
+| -------- | ------------------------------------------------------------------------------ |
+| `file`   | The file to capture. Name it on the first call: the session stays bound to it. |
+| `nodeId` | The node to capture. Leave it out to capture the whole page.                   |
+| `scale`  | Render scale, above 0 and at most 4. Default 1. The image is at most 4 MiB.    |
+
+Capture is a **Read** tier tool: it changes nothing, so it is always safe to try again.
+
+## The rules that surprise people
+
+- **One file per session.** Your session is bound to the first file you capture. Naming another file later is refused with `room_mismatch`; naming none on a session with none bound is `no_file_selected`.
+- **A node is larger than its box.** The image shows each node's border and shadows, so a capture of a node is larger than the node by the band of its outside border and the reach of its shadows.
+- **A whole page can be refused.** A page capture grows to include shadows and children that lie outside the page, and can then be refused as `too_large`. Capture the node by `nodeId` instead.
+
+## When it fails, and what to do
+
+| Code                                                      | Meaning                                                                              | Next step                                                      |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------ | -------------------------------------------------------------- |
+| `no_capable_client`                                       | No editor that can draw has the file open.                                           | Ask the person to open it in the editor, then try again.       |
+| `stale_client`                                            | The editor has not caught up with the file's latest change.                          | Try again in a moment.                                         |
+| `timeout`, `client_disconnected`, `render_failed`, `busy` | The editor did not answer, closed, could not draw, or too many captures are pending. | Try again after a moment; if it repeats, tell the person.      |
+| `node_not_found`                                          | The editor has no such node (removed, or not synced yet).                            | Read the file again with `get_tree` and use an id that exists. |
+| `too_large`                                               | The image is over the size limit.                                                    | Lower `scale` or capture a smaller node.                       |
+
+## In the loop
+
+The agent skill that the server serves over MCP makes capture a step of every change:
+
+1. Read with `get_tree` and keep the `seq`.
+2. Change in a small, top-down batch with `apply_commands`.
+3. Call `capture` on the frame you changed and check the image against what you meant.
+4. Read again: the new `seq` and any warnings.
+
+Other code: [Batches, lanes and runs](/docs/concepts/batches/).

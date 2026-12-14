@@ -1,0 +1,61 @@
+---
+import { toolCount } from '../../lib/tools';
+
+const features = [
+  {
+    title: 'Tokens that render',
+    body: 'OKLCH values are visible on the canvas, export as CSS variables and stay in two-way sync with your project’s stylesheet.',
+    icon: 'M2 2h12v12H2z M2 7h12 M7 2v12',
+  },
+  {
+    title: 'Writes you can audit',
+    body: 'Atomic batches, lanes, runs, revert and checkpoints: every agent write is numbered, noted and reversible.',
+    icon: 'M3 2h10v12H3z M5.5 5.5h5 M5.5 8h5 M5.5 10.5h3',
+  },
+  {
+    title: 'One Command pipeline',
+    body: 'UI, WebSocket, MCP and undo share one write path: every change is the same Command, checked by the same gate.',
+    icon: 'M2 3h12 M2 8h12 M2 13h12 M5 1.5v3 M11 6.5v3 M8 11.5v3',
+  },
+  {
+    title: 'MCP-native',
+    body: `${toolCount} contract tools, each with a declared risk tier, served over MCP behind Gatehouse OAuth.`,
+    icon: 'M8 1.5v4 M8 10.5v4 M1.5 8h4 M10.5 8h4 M8 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z',
+  },
+];
+---
+
+<section id="features" class="mf-section border-t border-edge" aria-labelledby="features-title">
+  <div class="mf-container">
+    <div class="mf-section-head">
+      <p class="mf-eyebrow">Why Meldframe</p>
+      <h2 id="features-title" class="mf-section-title">
+        Built for the loop between agent, canvas and code
+      </h2>
+    </div>
+
+    <ul class="m-0 grid grid-cols-1 list-none gap-4 p-0 sm:grid-cols-2 xl:grid-cols-4">
+      {features.map((feature) => (
+        <li class="mf-card">
+          <span class="inline-flex h-10 w-10 items-center justify-center rounded-md bg-accent-soft text-accent">
+            <svg
+              width="1.25rem"
+              height="1.25rem"
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.25"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d={feature.icon} />
+            </svg>
+          </span>
+          <h3 class="m-0 text-base font-semibold text-fg">{feature.title}</h3>
+          <p class="m-0 text-sm leading-relaxed text-fg-soft">{feature.body}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

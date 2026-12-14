@@ -1,0 +1,69 @@
+---
+title: Welcome to Meldframe
+description: Meldframe is an agent-first design canvas. Start here to connect an agent, learn the model behind it, or look up every MCP tool, route and error code.
+---
+
+import EditorPreview from '../../components/preview/EditorPreview.astro';
+
+Meldframe is a design canvas that you and AI agents edit together. Your agent designs through MCP; you keep the ground truth. Every agent write is an atomic, reversible, audited batch, and the design variables that render live on the canvas export as CSS variables.
+
+<EditorPreview />
+
+:::note[Status]
+Meldframe is in active development. Today you run the server yourself from the [repository](https://github.com/codecoradev/meldframe) and connect an agent to it on your own machine. Sign-in through Gatehouse for hosted setups is in its final verification.
+:::
+
+## Choose a door
+
+<div class="mf-doors">
+
+<a class="mf-card mf-door" href="/docs/quickstart/claude-code/">
+  <span class="mf-door-label">Quickstart</span>
+  <span class="mf-door-title">I want to connect an agent</span>
+  <span class="mf-door-desc">
+    Start the server, add one MCP endpoint, and watch the agent build a hero in an open editor.
+  </span>
+</a>
+
+<a class="mf-card mf-door" href="/docs/reference/mcp-tools/">
+  <span class="mf-door-label">Reference</span>
+  <span class="mf-door-title">I need the API surface</span>
+  <span class="mf-door-desc">
+    Every MCP tool with its risk tier and full text, the REST routes, and the stable error codes.
+  </span>
+</a>
+
+<a class="mf-card mf-door" href="/docs/concepts/one-command-pipeline/">
+  <span class="mf-door-label">Concepts</span>
+  <span class="mf-door-title">I want to know how it works</span>
+  <span class="mf-door-desc">
+    The One Command pipeline, variables that render, batches you can review, the capture relay and
+    Gatehouse.
+  </span>
+</a>
+
+</div>
+
+## The five ideas
+
+1. **One Command.** The editor, the live socket, REST, MCP and undo all submit the same `Command`. An agent's write is checked, ordered and attributed exactly like yours.
+2. **Variables that render.** A colour or number variable is drawn on the canvas at its real value and exported as a CSS custom property, so design and code stay one artifact.
+3. **Batches you can audit.** Each `apply_commands` call is one atomic batch of up to 100 commands, guarded by an `idempotencyKey` and `ifSeq`, numbered in the file, and annotated with the agent's note.
+4. **Verification through capture.** An agent asks for a PNG of what it just built and looks at it before it moves on.
+5. **A person decides.** Agents never review their own work. Deleting a frame waits for a person's approval, and an agent's tiers are capped by a grant the person approves.
+
+## Words we use
+
+The [glossary](https://github.com/codecoradev/meldframe/blob/develop/GLOSSARY.md) in the repository is the authority. The ones you meet most:
+
+| Word           | Meaning                                                                                                                                                               |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Workspace      | The tenant: a set of people, files, variables, assets and quotas.                                                                                                     |
+| File           | One design document inside a workspace. The unit an agent is given.                                                                                                   |
+| Frame, Node    | A top-level container on a page, and any element inside it. Nodes form a tree with stable ids.                                                                        |
+| Command        | The single vocabulary of change, shared by the canvas, the agent tools and undo.                                                                                      |
+| Op             | A command submitted by one actor, with an idempotency key, accepted or rejected as a whole.                                                                           |
+| Batch          | A group of ops submitted together. The unit of review and revert.                                                                                                     |
+| Actor          | Whoever submits ops: a human editor or an agent session.                                                                                                              |
+| Variable       | A named, typed value that nodes bind to instead of holding a literal. On the canvas the word is always "variable"; "token" names the CSS a variable is imported from. |
+| Review, Revert | Looking at an agent's batches after they were applied, and writing a new batch that restores what one of them changed. History is never rewritten.                    |

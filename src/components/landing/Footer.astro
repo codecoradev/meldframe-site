@@ -1,0 +1,50 @@
+---
+import Logo from '../Logo.astro';
+import { DISCORD_URL, GLOSSARY_URL, RELEASES_URL, REPO_URL, ROADMAP_URL } from '../../data/site';
+
+const link = 'transition-colors duration-(--mf-duration-fast) ease-out hover:text-fg';
+---
+
+<footer class="border-t border-edge">
+  <div class="mf-container flex flex-col gap-8 py-12">
+    <nav
+      aria-label="Footer"
+      class="flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-fg-soft"
+    >
+      <a href={REPO_URL} class={link}>
+        GitHub
+      </a>
+      <a href="/docs/" class={link}>
+        Docs
+      </a>
+      <a href={RELEASES_URL} class={link}>
+        Changelog
+      </a>
+      <a href={ROADMAP_URL} class={link}>
+        Roadmap
+      </a>
+      {DISCORD_URL && (
+        <a href={DISCORD_URL} class={link}>
+          Discord
+        </a>
+      )}
+    </nav>
+    <div class="flex flex-col gap-4 text-xs text-fg-muted md:flex-row md:items-end md:justify-between">
+      <div class="flex flex-col gap-2">
+        <Logo />
+        <p class="m-0">© 2026 CodeCora. Meldframe is in active development.</p>
+      </div>
+      <p class="m-0">
+        <a href={GLOSSARY_URL} class={link}>
+          Glossary
+        </a>
+        <span aria-hidden="true"> · </span>
+        The app runs at
+        <a href="https://app.meldframe.dev" class={link}>
+          app.meldframe.dev
+        </a>
+        .
+      </p>
+    </div>
+  </div>
+</footer>

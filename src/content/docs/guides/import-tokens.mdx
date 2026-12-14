@@ -1,0 +1,51 @@
+---
+title: Import CSS tokens as variables
+description: Bring a project's design system onto the canvas — give import_tokens the stylesheet's text, read the dry-run report, write it in parts, and bind nodes to the variables.
+---
+
+This guide takes the variables of a project's stylesheet onto the canvas. Every step is a tool call an agent makes; there is no command-line product. The model behind it is in [Variables that render](/docs/concepts/tokens/).
+
+## 1. Read the stylesheet and dry-run
+
+Paste this into your agent:
+
+> Read `src/styles/tokens.css`. If it has `@import` lines, a `url()` or a `tailwind.config.js` that holds values, resolve them and join everything into one CSS text. Call `import_tokens` on the Meldframe file `<file>` with that text, `dryRun: true` first, and read the report. Tell me what was converted and what was skipped. Do not bind any node until you have read the report.
+
+`dryRun: true` writes nothing. The answer holds a report with one entry per line of the source: every colour converted to hex, every value skipped and why.
+
+## 2. Write it for real
+
+> Call it again with `dryRun: false` and the same `idempotencyKey`. Then call `get_variables` and list the collections, their modes and every variable.
+
+A call writes at most 100 commands. A longer import comes in **parts**: send the same call again with `part: 2`, then `3`, with the same `idempotencyKey` and the same `css`, in order. Each part is atomic; the whole import is not. To finish an import that stopped part way, send the same call again.
+
+## 3. What you get
+
+For a `:root` block with three colours and an alias, plus one `.dark` override:
+
+```text
+1. import_tokens wrote 5 commands (4 colours, 1 alias, 2 report entries)
+2. get_variables: collection root (modes light, dark), 4 variables: brand, surface, ink, accent
+```
+
+- Collection `root` with modes `light` (default) and `dark`, when the dark rule set any variable.
+- Collection `theme` with the single mode `default`, for a Tailwind v4 `@theme` block.
+- Names in lowercase, a Tailwind namespace split off with a slash.
+- Aliases for values that are only `var(--x)`.
+
+## 4. Bind nodes to the variables
+
+> Add a frame `Preview` to the file and bind its fill to the variable `surface` and a text inside it to `ink`. Capture it and show me.
+
+A bound field holds `{var: <id>}`. The agent takes ids from `get_variables`, never names: a rename keeps every binding because bindings hold the id.
+
+## Rules to keep in mind
+
+| Rule                         | Why                                                                                                                                                                                                                  |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| One import per file          | The collections are always `root` and `theme`, so a second import fails with `E_DUPLICATE_ID`. Join several CSS files into one text. To change what a file holds later, use `apply_commands` with variable commands. |
+| 256 KiB of CSS text per call | Above it the call is refused with `E_IMPORT_TOO_LARGE`.                                                                                                                                                              |
+| Nothing is fetched or run    | The agent resolves `@import`, `url()` and `tailwind.config.js` before it sends the text.                                                                                                                             |
+| Skips are not errors         | Shadows, font families, strings and computed values are skipped and listed. The call succeeds without them.                                                                                                          |
+
+Next: [Two-way CSS export](/docs/guides/export-two-way/) to get the design back into code.

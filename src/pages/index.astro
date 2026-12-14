@@ -1,0 +1,43 @@
+---
+import LandingLayout from '../layouts/LandingLayout.astro';
+import Hero from '../components/landing/Hero.astro';
+import HowItWorks from '../components/landing/HowItWorks.astro';
+import Features from '../components/landing/Features.astro';
+import McpSection from '../components/landing/McpSection.astro';
+import EarlyAccess from '../components/landing/EarlyAccess.astro';
+import { REPO_URL, SITE_URL } from '../data/site';
+import { toolCount } from '../lib/tools';
+
+const title = 'Meldframe: design that stays code. Agents that stay audited.';
+const description =
+  'Meldframe is an agent-first design canvas: your agent designs, you keep the ground truth — atomic, reversible, audited edits, with design tokens that render live and export as CSS variables.';
+
+const jsonLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'Meldframe',
+  url: SITE_URL,
+  description,
+  applicationCategory: 'DesignApplication',
+  applicationSubCategory: 'Design canvas',
+  operatingSystem: 'Web',
+  featureList: [
+    'Design variables rendered live on the canvas in OKLCH',
+    'Export to HTML with CSS variables, two-way sync',
+    'Atomic, idempotent agent batches guarded by ifSeq',
+    'Numbered batches with notes, review, revert and checkpoints',
+    `${toolCount} contract MCP tools with risk tiers`,
+    'One Command pipeline for UI, WebSocket, MCP and undo',
+  ],
+  sameAs: [REPO_URL],
+});
+---
+
+<LandingLayout {title} {description}>
+  <script slot="head" type="application/ld+json" set:html={jsonLd} is:inline />
+  <Hero />
+  <HowItWorks />
+  <Features />
+  <McpSection />
+  <EarlyAccess />
+</LandingLayout>

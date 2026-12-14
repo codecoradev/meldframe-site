@@ -1,0 +1,159 @@
+/*
+ * Design tokens: the single source for color, type, spacing, radius, motion.
+ * Every component consumes these through Tailwind theme utilities (theme.css)
+ * or the shared classes in components.css. Never hardcode values elsewhere.
+ */
+
+@font-face {
+  font-family: 'Inter';
+  src: url('/fonts/inter-latin.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('/fonts/jetbrains-mono-latin.woff2') format('woff2');
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+
+  /* ---- Brand primitives (dark IDE palette) ---- */
+  --brand-bg: #0b0c10;
+  --brand-bg-subtle: #0e1016;
+  --brand-panel: #12151c;
+  --brand-elevated: #171b24;
+  --brand-elevated-hover: #1e2330;
+  --brand-code: #0e1118;
+
+  --brand-ink: #e9edf5;
+  --brand-ink-secondary: #a6b0c3;
+  --brand-ink-muted: #818ca3;
+  --brand-ink-on-accent: #090d16;
+
+  --brand-accent: #5b8cff;
+  --brand-accent-strong: #7ea5ff;
+  --brand-accent-dim: #2f5fd9;
+  --brand-accent-tint: rgba(91, 140, 255, 0.14);
+  --brand-accent-soft: var(--brand-accent-tint);
+
+  --brand-ok: #3ecf8e;
+  --brand-ok-soft: rgba(62, 207, 142, 0.14);
+  --brand-warn: #f5a97f;
+  --brand-warn-soft: rgba(245, 169, 127, 0.14);
+  --brand-danger: #f26d7d;
+  --brand-danger-soft: rgba(242, 109, 125, 0.14);
+
+  --brand-border-subtle: rgba(233, 237, 245, 0.07);
+  --brand-border-default: rgba(233, 237, 245, 0.12);
+  --brand-border-strong: rgba(233, 237, 245, 0.22);
+  --brand-canvas-grid: rgba(233, 237, 245, 0.045);
+  --brand-glass: rgba(18, 21, 28, 0.78);
+
+  --mf-shadow-card: 0 0 0 1px rgba(233, 237, 245, 0.07), 0 12px 32px -14px rgba(0, 0, 0, 0.62);
+  --mf-shadow-card-hover: 0 0 0 1px rgba(91, 140, 255, 0.3), 0 18px 40px -16px rgba(0, 0, 0, 0.72);
+  --mf-shadow-elevated:
+    0 0 0 1px rgba(233, 237, 245, 0.09), 0 32px 80px -24px rgba(0, 0, 0, 0.8),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --mf-shadow-pill:
+    0 0 0 1px rgba(233, 237, 245, 0.1), 0 12px 32px -8px rgba(0, 0, 0, 0.68),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --mf-shadow-button:
+    0 0 0 1px rgba(91, 140, 255, 0.45), 0 8px 24px -8px rgba(91, 140, 255, 0.52),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  --mf-shadow-focus: 0 0 0 2px var(--brand-bg), 0 0 0 4px var(--brand-accent);
+  --brand-glow-hero: radial-gradient(
+    64% 48% at 50% 0%,
+    rgba(91, 140, 255, 0.14) 0%,
+    rgba(11, 12, 16, 0) 100%
+  );
+
+  /* ---- Semantic aliases: default to the brand palette.
+   * starlight.css re-points these to Starlight's theme on docs pages. ---- */
+  --mf-surface: var(--brand-panel);
+  --mf-surface-raised: var(--brand-elevated);
+  --mf-surface-sunken: var(--brand-code);
+  --mf-fg: var(--brand-ink);
+  --mf-fg-soft: var(--brand-ink-secondary);
+  --mf-fg-muted: var(--brand-ink-muted);
+  --mf-edge: var(--brand-border-default);
+  --mf-edge-strong: var(--brand-border-strong);
+  --mf-accent-fg: var(--brand-accent-strong);
+  --mf-accent-fill: var(--brand-accent);
+  --mf-ok: var(--brand-ok);
+  --mf-ok-soft: var(--brand-ok-soft);
+  --mf-warn: var(--brand-warn);
+  --mf-warn-soft: var(--brand-warn-soft);
+  --mf-danger: var(--brand-danger);
+  --mf-danger-soft: var(--brand-danger-soft);
+  --mf-accent-soft: var(--brand-accent-tint);
+  --mf-on-accent: var(--brand-ink-on-accent);
+
+  /* ---- Typography ---- */
+  --mf-font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --mf-font-mono:
+    'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+
+  --mf-text-2xs: 0.6875rem;
+  --mf-text-xs: 0.75rem;
+  --mf-text-sm: 0.875rem;
+  --mf-text-base: 1rem;
+  --mf-text-lg: 1.125rem;
+  --mf-text-xl: 1.25rem;
+  --mf-text-2xl: 1.5rem;
+  --mf-text-display: clamp(1.75rem, 1.2rem + 2.6vw, 2.5rem);
+  --mf-text-hero: clamp(2.125rem, 1.3rem + 4.2vw, 3.75rem);
+
+  --mf-leading-tight: 1.08;
+  --mf-leading-snug: 1.28;
+  --mf-leading-normal: 1.55;
+  --mf-leading-relaxed: 1.68;
+
+  --mf-tracking-tight: -0.03em;
+  --mf-tracking-snug: -0.015em;
+  --mf-tracking-wide: 0.08em;
+
+  /* ---- Radius ---- */
+  --mf-radius-xs: 4px;
+  --mf-radius-sm: 6px;
+  --mf-radius-md: 10px;
+  --mf-radius-lg: 14px;
+  --mf-radius-xl: 20px;
+  --mf-radius-pill: 9999px;
+
+  /* ---- Spacing scale ---- */
+  --mf-space-1: 0.25rem;
+  --mf-space-2: 0.5rem;
+  --mf-space-3: 0.75rem;
+  --mf-space-4: 1rem;
+  --mf-space-5: 1.25rem;
+  --mf-space-6: 1.5rem;
+  --mf-space-8: 2rem;
+  --mf-space-10: 2.5rem;
+  --mf-space-12: 3rem;
+  --mf-space-16: 4rem;
+  --mf-space-20: 5rem;
+  --mf-space-24: 6rem;
+
+  /* ---- Layout ---- */
+  --mf-container-max: 72rem;
+  --mf-container-narrow: 48rem;
+  --mf-container-pad: clamp(1rem, 3.5vw, 2rem);
+  --mf-section-gap: clamp(4rem, 4rem + 3vw, 6.5rem);
+  --mf-nav-height: 3.5rem;
+
+  /* ---- Motion: ease-out only, every transition interruptible ---- */
+  --mf-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --mf-duration-fast: 140ms;
+  --mf-duration-base: 200ms;
+  --mf-duration-slow: 320ms;
+
+  /* ---- Layering ---- */
+  --mf-z-cursor: 10;
+  --mf-z-nav: 50;
+}

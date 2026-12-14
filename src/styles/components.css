@@ -1,0 +1,101 @@
+/* Shared component classes, built from token-backed utilities.
+ * Available on the landing and inside docs pages alike. */
+
+@layer components {
+  .mf-container {
+    @apply mx-auto w-full max-w-(--mf-container-max) px-(--mf-container-pad);
+  }
+
+  .mf-section {
+    @apply py-(--mf-section-gap);
+  }
+
+  .mf-section-head {
+    @apply mb-10 flex max-w-(--mf-container-narrow) flex-col gap-3;
+  }
+
+  .mf-eyebrow {
+    @apply inline-flex items-center gap-2 font-mono text-xs leading-none tracking-wide text-accent uppercase;
+  }
+
+  .mf-section-title {
+    @apply m-0 text-display leading-snug font-semibold tracking-tight text-fg;
+  }
+
+  .mf-section-lead {
+    @apply m-0 text-base leading-relaxed text-fg-soft;
+  }
+
+  .mf-mono-num {
+    @apply font-mono tabular-nums;
+  }
+
+  .mf-btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-md border-0 px-5 py-2 text-sm leading-none font-medium transition-[transform,background-color,box-shadow,color] duration-(--mf-duration-fast) ease-out select-none;
+  }
+
+  .mf-btn:active {
+    @apply scale-[0.98];
+  }
+
+  .mf-btn-primary {
+    @apply bg-(--mf-accent-fill) text-on-accent shadow-button;
+  }
+
+  .mf-btn-secondary {
+    @apply bg-surface text-fg shadow-card;
+  }
+
+  .mf-btn:focus-visible {
+    @apply outline-none shadow-focus;
+  }
+
+  .mf-tier {
+    @apply inline-flex items-center rounded-xs px-2 py-1 font-mono text-2xs leading-none;
+  }
+
+  .mf-tier-read {
+    @apply bg-accent-soft text-accent ring-1 ring-accent/30;
+  }
+
+  .mf-tier-change {
+    @apply bg-ok-soft text-ok ring-1 ring-ok/30;
+  }
+
+  .mf-tier-delete {
+    @apply bg-danger-soft text-danger ring-1 ring-danger/30;
+  }
+
+  .mf-card {
+    @apply flex flex-col gap-3 rounded-lg bg-surface p-6 shadow-card transition-[transform,box-shadow,background-color] duration-(--mf-duration-base) ease-out;
+  }
+
+  .mf-code {
+    @apply overflow-x-auto rounded-lg bg-surface-sunken p-4 font-mono text-sm leading-relaxed text-fg-soft;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .mf-btn-primary:hover {
+    @apply bg-(--brand-accent-strong) text-(--brand-ink-on-accent);
+  }
+
+  .mf-btn-secondary:hover {
+    @apply bg-surface-raised shadow-card-hover;
+  }
+
+  .mf-card:hover {
+    @apply -translate-y-0.5 shadow-card-hover;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mf-btn,
+  .mf-card {
+    @apply transition-none;
+  }
+
+  .mf-card:hover {
+    @apply translate-y-0;
+  }
+}

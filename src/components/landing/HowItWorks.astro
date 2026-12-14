@@ -1,0 +1,45 @@
+---
+import { batchLimit } from '../../lib/tools';
+
+const steps = [
+  {
+    title: 'Connect your agent',
+    body: 'Add one MCP endpoint and a token. The agent calls whoami, reads your file with get_tree and knows its limits before it changes anything.',
+  },
+  {
+    title: 'The agent designs in batches',
+    body: `apply_commands writes small atomic batches of up to ${batchLimit} commands, each with an idempotencyKey and an ifSeq guard. Nothing lands twice, nothing overwrites your edits.`,
+  },
+  {
+    title: 'You keep the ground truth',
+    body: 'Every batch is numbered and carries the agent’s note. Accept it, flag it or revert it; checkpoints and two-way CSS export keep design and code the same artifact.',
+  },
+];
+---
+
+<section id="how-it-works" class="mf-section" aria-labelledby="how-title">
+  <div class="mf-container">
+    <div class="mf-section-head">
+      <p class="mf-eyebrow">How it works</p>
+      <h2 id="how-title" class="mf-section-title">
+        Three steps from prompt to audited design
+      </h2>
+      <p class="mf-section-lead">
+        The same Command drives the editor, the live socket, MCP and undo, so an agent’s write is
+        checked, ordered and attributed exactly like yours.
+      </p>
+    </div>
+
+    <ol class="m-0 grid grid-cols-1 list-none gap-4 p-0 md:grid-cols-3">
+      {steps.map((step, index) => (
+        <li class="mf-card">
+          <span class="mf-mono-num text-3xl font-semibold text-accent">
+            {String(index + 1).padStart(2, '0')}
+          </span>
+          <h3 class="m-0 text-lg font-semibold text-fg">{step.title}</h3>
+          <p class="m-0 text-sm leading-relaxed text-fg-soft">{step.body}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>

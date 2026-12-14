@@ -1,0 +1,36 @@
+/** Tailwind class names of the tool table, keyed by part. Values come from the token-backed theme. */
+export const toolTableClasses = {
+  root: 'not-content my-6 flex flex-col gap-4',
+  controls: 'flex flex-wrap items-center justify-between gap-3',
+  field: 'min-w-0 flex-[1_1_16rem]',
+  search:
+    'box-border min-h-11 w-full rounded-md border-0 bg-surface px-4 py-2 text-base text-fg shadow-card transition-[background-color,box-shadow] duration-(--mf-duration-fast) ease-out placeholder:text-fg-muted focus:bg-surface-raised focus:shadow-focus focus:outline-none',
+  filters: 'flex flex-wrap gap-2',
+  filter:
+    'inline-flex min-h-9 items-center gap-2 rounded-full border-0 bg-surface px-3 py-1 font-mono text-xs text-fg-soft shadow-card transition-[background-color,color,box-shadow] duration-(--mf-duration-fast) ease-out',
+  filterActive: 'bg-accent-soft text-accent ring-1 ring-accent/30',
+  count: 'tabular-nums opacity-80',
+  meta: 'm-0 flex flex-wrap justify-between gap-2 font-mono text-xs text-fg-muted tabular-nums',
+  strong: 'text-fg',
+  empty: 'rounded-lg bg-surface p-8 text-center text-sm text-fg-soft shadow-card',
+  list: 'm-0 flex list-none flex-col gap-2 p-0',
+  item: 'overflow-hidden rounded-md bg-surface shadow-card transition-[box-shadow] duration-(--mf-duration-fast) ease-out',
+  itemOpen: 'shadow-card-hover',
+  row: 'grid grid-cols-[2rem_minmax(8.5rem,11rem)_4.75rem_minmax(0,1fr)_1.75rem] items-baseline gap-3 px-4 py-3 transition-colors duration-(--mf-duration-fast) ease-out hover:bg-surface-raised max-md:grid-cols-[1.75rem_minmax(0,1fr)_auto_1.5rem]',
+  index: 'font-mono text-xs text-fg-muted tabular-nums',
+  name: 'break-words font-mono text-sm font-semibold text-fg no-underline hover:text-accent',
+  tier: 'mf-tier',
+  summary: 'min-w-0 text-sm leading-normal text-fg-soft max-md:order-last max-md:col-span-full',
+  toggle:
+    'inline-flex h-6 w-6 items-center justify-center justify-self-end rounded-xs border-0 bg-transparent p-0 font-mono text-sm text-fg-muted hover:bg-accent-soft hover:text-accent focus-visible:shadow-focus focus-visible:outline-none',
+  detail: 'border-t border-edge bg-surface-raised',
+  detailInner: 'flex flex-col gap-3 p-4',
+  params: 'm-0 flex flex-col gap-3',
+  paramName: 'flex flex-wrap items-center gap-2 text-xs',
+  paramCode: 'font-mono font-semibold text-fg',
+  paramType: 'font-mono text-accent',
+  paramReq: 'rounded-xs bg-warn-soft px-2 font-mono text-2xs text-warn',
+  paramDesc: 'm-0 mt-1 text-xs leading-normal text-fg-soft',
+  noParams: 'm-0 font-mono text-xs text-fg-muted',
+  link: 'text-xs text-accent no-underline hover:underline',
+} as const;

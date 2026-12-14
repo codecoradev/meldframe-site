@@ -1,0 +1,55 @@
+---
+title: The One Command pipeline
+description: Why an agent's write and your own edit are the same thing in Meldframe — one Command vocabulary, one gate, one ordering, one fan-out for UI, socket, REST, MCP and undo.
+---
+
+Meldframe has one vocabulary of change: the **Command**. The canvas, the live socket, REST, the MCP tools and undo all submit Commands. That single decision is what makes an agent's work auditable: there is no second path a write could take.
+
+## The words
+
+| Word        | Meaning                                                                                                                                                                                  |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Command** | Add, update, remove, reparent or reorder a node, or a variable command (add, remove or rename a collection, a mode or a variable; set a value). The only way anything in a file changes. |
+| **Op**      | A command submitted by one actor, with an idempotency key, accepted or rejected as a whole and given a place in the file's total order.                                                  |
+| **Actor**   | Whoever submits ops: a human editor or an agent session. Every change is attributed to one.                                                                                              |
+| **Gate**    | The single step that decides whether a change from any transport is allowed.                                                                                                             |
+| **Room**    | The live channel of one file. Every open client and agent sees the same ordered changes.                                                                                                 |
+| **Replica** | One actor's working copy of a file: the last state the server confirmed plus that actor's pending ops.                                                                                   |
+
+## One submit path
+
+A write arrives over REST (`POST /v1/files/{file}/tools/{tool}`), over the submit socket (`/v1/ws`), or as an MCP tool call such as `apply_commands`. All three end in the same handler, which calls one submit. Before the body is even read, the server has spent the caller's rate budget and checked the token; then the work is always the same:
+
+```text
+caller ──▶ token ──▶ policy for the tool's tier ──▶ the gate ──▶ the room ──▶ every open client
+                                                      │
+                                        rate and storage quotas,
+                                        refusals carry a stable code
+```
+
+1. **Policy.** Every tool has a risk tier: Read, Change or Delete. The caller's principal decides whether that tier is allowed: Auto, Ask or Deny.
+2. **The gate.** Quotas for the workspace (ops per minute, batch size, storage) and the structural refusals (`batch_too_large`, `quota_exceeded`, `invalid`). A refused batch charges nothing.
+3. **The room.** One room per file applies the ops in a single order and gives each a sequence number (`seq`).
+4. **Fan-out.** The accepted ops go to every live socket of the file as durable, replayable events, and to the MCP caller as its answer.
+
+A test in the repository sends writes to other paths and methods and checks that nothing reaches the submitter through them. There is no other write route.
+
+## Why undo is just another write
+
+Undo and redo submit Commands too: an undo of a move sends the reverse move as a new op. Because the server orders every op the same way, an undo that races another actor's edit is handled by the **dependency** rule: the server accepts an op only if every dependency it names was applied, so an undo never lands on a premise the server refused. A **stale op** (an undo already in flight when someone else's op was ordered before the edit it reverses) is followed by a correction, not by a rewrite of history.
+
+## Sequence numbers and `ifSeq`
+
+Every accepted op increments the file's `seq`. A read such as `get_tree` returns the current `seq`, and a caller passes it back as `ifSeq` with a change to the nodes it read. If another actor changed a node the call touches since that read, the call is refused with `conflict` and the error lists what changed. The caller reads again and redoes its change on the new state. Nobody silently overwrites anybody.
+
+## Reads are separate and safe
+
+Reads (`get_tree`, `get_nodes`, `get_variables`, `batch_status`, `whoami`) never reach the gate's write path. They are cheap to repeat, and an agent is expected to read before every change.
+
+## What this buys
+
+- **Attribution.** Every op carries its actor. The layers panel and the Activity panel show whose work is whose.
+- **Reversibility.** A batch is a numbered group of ops, so reverting it is a new batch that sends the inverse Commands.
+- **One set of refusals.** The same codes whether the caller is a person dragging a frame or an agent calling `apply_commands`. See [Error codes](/docs/reference/error-codes/).
+
+Continue with [Variables that render](/docs/concepts/tokens/) and [Batches, lanes and runs](/docs/concepts/batches/).
