@@ -1,0 +1,108 @@
+---
+import TokenSwatches from './TokenSwatches.astro';
+import BatchPanel from './BatchPanel.astro';
+---
+
+<figure
+  class="mf-editor-preview m-0 overflow-hidden rounded-xl border border-(--brand-border-strong) bg-brand-panel text-brand-ink shadow-elevated"
+  role="img"
+  aria-label="Illustration of the Meldframe editor: a canvas frame whose fill, text and button are bound to design variables shown as swatches with their OKLCH values, and an agent batch of three commands waiting to be approved."
+>
+  <div class="flex items-center gap-3 border-b border-(--brand-border-subtle) bg-brand-bg-subtle px-4 py-2.5">
+    <span class="flex gap-1.5" aria-hidden="true">
+      <span class="h-2.5 w-2.5 rounded-full bg-brand-danger/70"></span>
+      <span class="h-2.5 w-2.5 rounded-full bg-brand-warn/70"></span>
+      <span class="h-2.5 w-2.5 rounded-full bg-brand-ok/70"></span>
+    </span>
+    <span class="mx-auto flex h-6 w-full max-w-64 items-center justify-center rounded-sm bg-brand-panel font-mono text-2xs text-brand-ink-muted">
+      app.meldframe.dev
+    </span>
+    <span class="w-12" aria-hidden="true"></span>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_17rem]">
+    <div
+      class="relative min-h-72 overflow-hidden bg-brand-bg p-4 sm:p-6"
+      style="background-image: linear-gradient(var(--brand-canvas-grid) 1px, transparent 1px), linear-gradient(90deg, var(--brand-canvas-grid) 1px, transparent 1px); background-size: 24px 24px;"
+    >
+      <div class="@container relative ml-[var(--mf-space-6)] mt-[var(--mf-space-8)] w-[min(100%-5rem,28rem)] rounded-lg border border-(--brand-border-subtle) bg-brand-panel p-5 shadow-card sm:ml-[var(--mf-space-16)]">
+        <span class="absolute -top-5 left-0 font-mono text-2xs text-brand-accent-strong">Hero</span>
+        <p class="m-0 text-xl leading-tight font-semibold tracking-tight text-brand-ink">
+          Design that stays code<span class="mf-caret" aria-hidden="true"></span>
+        </p>
+        <p class="mt-2 mb-4 text-sm text-brand-ink-soft">
+          Tokens render live. Exports as CSS variables.
+        </p>
+        <span class="inline-flex h-8 items-center rounded-md bg-brand-accent px-3 text-xs font-semibold text-(--brand-ink-on-accent)">
+          Connect your agent
+        </span>
+        <TokenSwatches />
+      </div>
+
+      <div
+        class="mf-cursor absolute top-[38%] right-[12%] flex items-start gap-1"
+        aria-hidden="true"
+      >
+        <svg width="1.125rem" height="1.125rem" viewBox="0 0 16 16" class="drop-shadow-sm">
+          <path
+            d="M1 1l5.2 13 1.9-5.4L13.5 6.7 1 1z"
+            fill="var(--brand-accent)"
+            stroke="var(--brand-bg)"
+            stroke-width="1"
+          ></path>
+        </svg>
+        <span class="rounded-full bg-brand-accent px-2 py-0.5 font-mono text-2xs leading-none text-(--brand-ink-on-accent)">
+          agent:claude
+        </span>
+      </div>
+    </div>
+
+    <div class="border-t border-(--brand-border-subtle) bg-brand-bg-subtle p-3 md:border-t-0 md:border-l">
+      <BatchPanel />
+    </div>
+  </div>
+</figure>
+
+<style>
+  .mf-caret {
+    display: inline-block;
+    width: 2px;
+    height: 1em;
+    margin-left: 2px;
+    vertical-align: -0.15em;
+    background-color: var(--brand-accent);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .mf-caret {
+      animation: mf-caret-blink 1.1s steps(1, end) infinite;
+    }
+
+    .mf-cursor {
+      animation: mf-cursor-drift 9s var(--mf-ease-out) infinite alternate;
+    }
+  }
+
+  @keyframes mf-caret-blink {
+    0%,
+    49% {
+      opacity: 1;
+    }
+    50%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes mf-cursor-drift {
+    0% {
+      transform: translate3d(0, 0, 0);
+    }
+    45% {
+      transform: translate3d(-1.5rem, 1.25rem, 0);
+    }
+    100% {
+      transform: translate3d(0.5rem, 2.5rem, 0);
+    }
+  }
+</style>

@@ -1,0 +1,41 @@
+---
+import ToolsTable from './ToolsTable.astro';
+import { QUICKSTART_URL } from '../../data/site';
+import { batchLimit, toolCount, tools } from '../../lib/tools';
+
+const tierCount = (tier: string): number => tools.filter((tool) => tool.tier === tier).length;
+---
+
+<section id="mcp" class="mf-section border-t border-edge" aria-labelledby="mcp-title">
+  <div class="mf-container">
+    <div class="mf-section-head">
+      <p class="mf-eyebrow">MCP</p>
+      <h2 id="mcp-title" class="mf-section-title">
+        One endpoint, {toolCount} contract tools
+      </h2>
+      <p class="mf-section-lead">
+        Streamable HTTP with a bearer header. {tierCount('read')} tools read, {tierCount('change')}{' '}
+        change,
+        {tierCount('delete')} deletes, and a call above the caller’s tier is refused as{' '}
+        <code class="font-mono text-accent">forbidden</code>.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] lg:items-start">
+      <div class="flex flex-col gap-4">
+        <pre class="mf-code m-0"><code>claude mcp add --transport http meldframe \
+  http://127.0.0.1:8080/mcp \
+  --header "Authorization: Bearer &lt;token&gt;"</code></pre>
+        <p class="m-0 text-sm leading-relaxed text-fg-soft">
+          Two facts connect any MCP client: the endpoint and the token. One{' '}
+          <code class="font-mono text-fg">apply_commands</code> call writes at most
+          <span class="mf-mono-num text-fg">{batchLimit}</span> commands as one atomic batch.
+        </p>
+        <a href={QUICKSTART_URL} class="text-sm font-medium text-accent">
+          Connect in two minutes →
+        </a>
+      </div>
+      <ToolsTable />
+    </div>
+  </div>
+</section>

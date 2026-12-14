@@ -1,0 +1,23 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Nav from '../components/landing/Nav.astro';
+import Footer from '../components/landing/Footer.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  image?: string;
+  imageAlt?: string;
+  noindex?: boolean;
+}
+
+const { title, description, image, imageAlt, noindex } = Astro.props;
+---
+
+<BaseLayout {title} {description} {image} {imageAlt} {noindex}>
+  <Nav />
+  <main id="main">
+    <slot />
+  </main>
+  <Footer />
+</BaseLayout>

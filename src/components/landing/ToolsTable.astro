@@ -1,0 +1,49 @@
+---
+import { toolHref, tools, summarize } from '../../lib/tools';
+
+const TIERS = ['read', 'change', 'delete'] as const;
+---
+
+<div class="overflow-hidden rounded-lg bg-surface shadow-card">
+  <table class="w-full border-collapse text-left text-sm">
+    <caption class="sr-only">
+      The{tools.length}MCP tools Meldframe serves, with their risk tier and purpose
+    </caption>
+    <thead>
+      <tr class="border-b border-edge text-2xs tracking-wide text-fg-muted uppercase">
+        <th scope="col" class="w-10 px-4 py-3 font-medium">
+          #
+        </th>
+        <th scope="col" class="px-4 py-3 font-medium">
+          Tool
+        </th>
+        <th scope="col" class="px-4 py-3 font-medium">
+          Tier
+        </th>
+        <th scope="col" class="hidden px-4 py-3 font-medium md:table-cell">
+          What it does
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+      {tools.map((tool, index) => (
+        <tr class="border-b border-edge transition-colors duration-(--mf-duration-fast) ease-out last:border-b-0 hover:bg-surface-raised">
+          <td class="mf-mono-num px-4 py-3 text-fg-muted">{String(index + 1).padStart(2, '0')}</td>
+          <td class="px-4 py-3">
+            <a href={toolHref(tool.name)} class="font-mono font-semibold text-fg hover:text-accent">
+              {tool.name}
+            </a>
+          </td>
+          <td class="px-4 py-3">
+            <span class={`mf-tier mf-tier-${TIERS.find((tier) => tier === tool.tier) ?? 'read'}`}>
+              {tool.tier}
+            </span>
+          </td>
+          <td class="hidden px-4 py-3 leading-normal text-fg-soft md:table-cell">
+            {summarize(tool.description)}
+          </td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
