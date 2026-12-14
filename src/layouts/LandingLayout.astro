@@ -15,7 +15,9 @@ const { title, description, image, imageAlt, noindex } = Astro.props;
 ---
 
 <BaseLayout {title} {description} {image} {imageAlt} {noindex}>
-  <Fragment slot="head"><slot name="head" /></Fragment>
+  <Fragment slot="head">
+    <slot name="head" />
+  </Fragment>
   <Nav />
   <main id="main">
     <slot />

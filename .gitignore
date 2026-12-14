@@ -5,3 +5,8 @@ dist/
 .env
 .DS_Store
 *.log
+
+# mission working files (never ship)
+BRIEF.md
+omp-m1*
+MISSION-REPORT.md
