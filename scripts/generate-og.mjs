@@ -3,6 +3,8 @@
 // DevTools protocol, so the output is exactly the viewport. Colors and swatch
 // values are read from src/styles/tokens.css, so the image cannot drift from
 // the site. Requires Chrome or Chromium on PATH (or CHROME_BIN).
+// NOTE: after regenerating, quantize the PNG to 256 colours (e.g. PIL quantize
+// with FLOYDSTEINBERG) — keeps the committed asset ~74KB instead of ~200KB.
 //
 // Usage: bun run og
 
